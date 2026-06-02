@@ -100,13 +100,11 @@ function App() {
             x
           </button>
           <ul className="categories">
-            <li>
-              <Link to="/category/Pants">Pants</Link>
-            </li>
-
-            <li>
-              <Link to="/category/Shirts">Shirts</Link>
-            </li>
+            <li><Link to="/category/Shirts">Shirts</Link></li>
+            <li><Link to="/category/Pants">Pants</Link></li>
+            <li><Link to="/category/Jackets">Jackets</Link></li>
+            <li><Link to="/category/Hoodies">Hoodies</Link></li>
+            <li><Link to="/category/Accessories">Accessories</Link></li>
           </ul>
         </aside>
         <main className="main">
