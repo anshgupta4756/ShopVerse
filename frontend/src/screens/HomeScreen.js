@@ -8,6 +8,7 @@ import Rating from '../components/Rating';
 function HomeScreen(props) {
   const [searchKeyword, setSearchKeyword] = useState('');
   const [sortOrder, setSortOrder] = useState('');
+  const [hourlyWage] = useState(() => parseFloat(localStorage.getItem('hourlyWage')) || null);
   const category = props.match.params.id ? props.match.params.id : '';
   const productList = useSelector((state) => state.productList);
   const { products, loading, error } = productList;
@@ -73,7 +74,14 @@ function HomeScreen(props) {
                   <div className="product-name">
                     <Link to={'/product/' + product._id}>{product.name}</Link>
                   </div>
-                  <div className="product-price">${product.price}</div>
+                  <div className="product-price">
+                    ${product.price}
+                    {hourlyWage && (
+                      <span className="hours-of-work">
+                        = {(product.price / hourlyWage).toFixed(1)} hrs of work
+                      </span>
+                    )}
+                  </div>
                 </div>
               </li>
             ))}

@@ -9,6 +9,9 @@ function ProductScreen(props) {
   const [qty, setQty] = useState(1);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
+  const [hourlyWage] = useState(() => parseFloat(localStorage.getItem('hourlyWage')) || null);
+  const [showImpulseModal, setShowImpulseModal] = useState(false);
+  const [pendingQty, setPendingQty] = useState(1);
   const userSignin = useSelector((state) => state.userSignin);
   const { userInfo } = userSignin;
   const productDetails = useSelector((state) => state.productDetails);
@@ -69,7 +72,38 @@ function ProductScreen(props) {
     );
   };
   const handleAddToCart = () => {
-    props.history.push('/cart/' + props.match.params.id + '?qty=' + qty);
+    // Anti-impulse: if product price > $60 and not already thought about
+    const thinkingCart = JSON.parse(localStorage.getItem('thinkingCart') || '[]');
+    const alreadyThinking = thinkingCart.some(x => x._id === product._id);
+    if (product.price > 60 && !alreadyThinking) {
+      setPendingQty(qty);
+      setShowImpulseModal(true);
+    } else {
+      props.history.push('/cart/' + props.match.params.id + '?qty=' + qty);
+    }
+  };
+
+  const addToThinkingCart = () => {
+    const thinkingCart = JSON.parse(localStorage.getItem('thinkingCart') || '[]');
+    const existing = thinkingCart.find(x => x._id === product._id);
+    if (!existing) {
+      thinkingCart.push({
+        _id: product._id,
+        name: product.name,
+        image: product.image,
+        price: product.price,
+        qty: pendingQty,
+        addedAt: Date.now(),
+        cooldownMins: 10,
+      });
+      localStorage.setItem('thinkingCart', JSON.stringify(thinkingCart));
+    }
+    setShowImpulseModal(false);
+  };
+
+  const addDirectlyAnyway = () => {
+    setShowImpulseModal(false);
+    props.history.push('/cart/' + props.match.params.id + '?qty=' + pendingQty);
   };
 
   return (
@@ -102,6 +136,11 @@ function ProductScreen(props) {
                 </li>
                 <li>
                   Price: <b>${product.price}</b>
+                  {hourlyWage && (
+                    <span className="hours-of-work-detail">
+                      &nbsp;({(product.price / hourlyWage).toFixed(1)} hrs of your work)
+                    </span>
+                  )}
                 </li>
                 <li>
                   Description:
@@ -209,6 +248,22 @@ function ProductScreen(props) {
         </>
       )}
     </div>
+
+      {showImpulseModal && (
+        <div className="modal-overlay">
+          <div className="modal-box impulse-modal">
+            <div className="impulse-icon">🛑</div>
+            <h3>Hold on — this is above $60</h3>
+            <p className="impulse-price">${product.price}{hourlyWage && <span> = {(product.price / hourlyWage).toFixed(1)} hrs of work</span>}</p>
+            <p>Do you really need <b>{product.name}</b> right now, or are you impulse buying?</p>
+            <p className="impulse-hint">Move it to your <b>💭 Thinking Cart</b> and come back in 10 minutes. If you still want it, it'll be there.</p>
+            <div className="modal-actions">
+              <button className="button primary" onClick={addToThinkingCart}>💭 Add to Thinking Cart</button>
+              <button className="button secondary" onClick={addDirectlyAnyway}>I definitely want it — add to cart</button>
+            </div>
+          </div>
+        </div>
+      )}
   );
 }
 export default ProductScreen;

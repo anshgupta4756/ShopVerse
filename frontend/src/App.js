@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Route, Link } from 'react-router-dom';
 import './App.css';
 import HomeScreen from './screens/HomeScreen';
@@ -19,6 +19,33 @@ function App() {
   const userSignin = useSelector((state) => state.userSignin);
   const { userInfo } = userSignin;
 
+  const [showWageModal, setShowWageModal] = useState(false);
+  const [wageInput, setWageInput] = useState('');
+  const [hourlyWage, setHourlyWage] = useState(() => {
+    return parseFloat(localStorage.getItem('hourlyWage')) || null;
+  });
+
+  const [thinkingCart, setThinkingCart] = useState(() => {
+    return JSON.parse(localStorage.getItem('thinkingCart') || '[]');
+  });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setThinkingCart(JSON.parse(localStorage.getItem('thinkingCart') || '[]'));
+    }, 15000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const saveWage = () => {
+    const w = parseFloat(wageInput);
+    if (!isNaN(w) && w > 0) {
+      localStorage.setItem('hourlyWage', w);
+      setHourlyWage(w);
+      setShowWageModal(false);
+      setWageInput('');
+    }
+  };
+
   const openMenu = () => {
     document.querySelector('.sidebar').classList.add('open');
   };
@@ -34,7 +61,21 @@ function App() {
             <Link to="/" className="shopverse-logo">ShopVerse</Link>
           </div>
           <div className="header-links">
-            <a href="cart.html">Cart</a>
+            <Link to="/cart">
+              Cart
+              {thinkingCart.length > 0 && (
+                <span className="thinking-badge" title="Thinking Cart items waiting">
+                  {' '}💭{thinkingCart.length}
+                </span>
+              )}
+            </Link>
+            <span
+              className="wage-link"
+              onClick={() => setShowWageModal(true)}
+              title={hourlyWage ? `Wage: $${hourlyWage}/hr` : 'Set your hourly wage'}
+            >
+              {hourlyWage ? `⏱ $${hourlyWage}/hr` : '⏱ Set Wage'}
+            </span>
             {userInfo ? (
               <Link to="/profile">{userInfo.name}</Link>
             ) : (
@@ -87,6 +128,27 @@ function App() {
         </main>
         <footer className="footer">ShopVerse - All rights reserved.</footer>
       </div>
+
+      {showWageModal && (
+        <div className="modal-overlay" onClick={() => setShowWageModal(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <h3>⏱ Set Your Hourly Wage</h3>
+            <p>We'll show how many hours of work each product costs you.</p>
+            <input
+              type="number"
+              placeholder="e.g. 15"
+              value={wageInput}
+              onChange={(e) => setWageInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && saveWage()}
+              autoFocus
+            />
+            <div className="modal-actions">
+              <button className="button primary" onClick={saveWage}>Save</button>
+              <button className="button secondary" onClick={() => setShowWageModal(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </BrowserRouter>
   );
 }
