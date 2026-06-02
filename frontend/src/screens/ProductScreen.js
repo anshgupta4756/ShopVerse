@@ -107,6 +107,7 @@ function ProductScreen(props) {
   };
 
   return (
+    <>
     <div>
       <div className="back-to-result">
         <Link to="/">Back to result</Link>
@@ -248,22 +249,22 @@ function ProductScreen(props) {
         </>
       )}
     </div>
-
-      {showImpulseModal && (
-        <div className="modal-overlay">
-          <div className="modal-box impulse-modal">
-            <div className="impulse-icon">🛑</div>
-            <h3>Hold on — this is above $60</h3>
-            <p className="impulse-price">${product.price}{hourlyWage && <span> = {(product.price / hourlyWage).toFixed(1)} hrs of work</span>}</p>
-            <p>Do you really need <b>{product.name}</b> right now, or are you impulse buying?</p>
-            <p className="impulse-hint">Move it to your <b>💭 Thinking Cart</b> and come back in 10 minutes. If you still want it, it'll be there.</p>
-            <div className="modal-actions">
-              <button className="button primary" onClick={addToThinkingCart}>💭 Add to Thinking Cart</button>
-              <button className="button secondary" onClick={addDirectlyAnyway}>I definitely want it — add to cart</button>
-            </div>
+    {showImpulseModal && (
+      <div className="modal-overlay">
+        <div className="modal-box impulse-modal">
+          <div className="impulse-icon">🛑</div>
+          <h3>Hold on — this is above $60</h3>
+          <p className="impulse-price">${product.price}{hourlyWage && <span> = {(product.price / hourlyWage).toFixed(1)} hrs of work</span>}</p>
+          <p>Do you really need <b>{product.name}</b> right now, or are you impulse buying?</p>
+          <p className="impulse-hint">Move it to your <b>💭 Thinking Cart</b> and come back in 10 minutes. If you still want it, it'll be there.</p>
+          <div className="modal-actions">
+            <button className="button primary" onClick={addToThinkingCart}>💭 Add to Thinking Cart</button>
+            <button className="button secondary" onClick={addDirectlyAnyway}>I definitely want it — add to cart</button>
           </div>
         </div>
-      )}
+      </div>
+    )}
+    </>
   );
 }
 export default ProductScreen;
